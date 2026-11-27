@@ -1,0 +1,36 @@
+[package]
+name = "edulink-desktop"
+version = "1.0.0"
+license = "MIT"
+description = "Native desktop client for Edulink One"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["sync", "time"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_UI_Shell"] }
+
+# Fast local builds: no link-time optimisation, parallel codegen and
+# incremental compiling, so a UI change rebuilds in seconds, not minutes.
+# CI turns LTO back on for a smaller download (see .github/workflows/build.yml).
+[profile.release]
+codegen-units = 16
+lto = false
+incremental = true
+opt-level = "s"
+strip = true
